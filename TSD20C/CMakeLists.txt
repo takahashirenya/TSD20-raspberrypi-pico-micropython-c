@@ -23,40 +23,46 @@ if (EXISTS ${picoVscode})
     include(${picoVscode})
 endif()
 # ====================================================================================
-set(PICO_BOARD pico CACHE STRING "Board type")
+set(PICO_BOARD pico2_w CACHE STRING "Board type")
 
 # Pull in Raspberry Pi Pico SDK (must be before project)
 include(pico_sdk_import.cmake)
 
-project(TSD20-c C CXX ASM)
+project(TSD20C C CXX ASM)
 
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(TSD20-c TSD20-c.c )
+add_executable(TSD20C TSD20C.c )
 
-pico_set_program_name(TSD20-c "TSD20-c")
-pico_set_program_version(TSD20-c "0.1")
+#libraryの追加はここで。
+add_subdirectory(lib/TSD20)
+
+pico_set_program_name(TSD20C "TSD20C")
+pico_set_program_version(TSD20C "0.1")
 
 # Modify the below lines to enable/disable output over UART/USB
-pico_enable_stdio_uart(TSD20-c 1)
-pico_enable_stdio_usb(TSD20-c 0)
+pico_enable_stdio_uart(TSD20C 0)
+pico_enable_stdio_usb(TSD20C 1)
 
 # Add the standard library to the build
-target_link_libraries(TSD20-c
+target_link_libraries(TSD20C
         pico_stdlib)
 
 # Add the standard include files to the build
-target_include_directories(TSD20-c PRIVATE
+target_include_directories(TSD20C PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}
 )
 
-# Add any user requested libraries
-target_link_libraries(TSD20-c 
+# ここは重要です。ちゃんと確認しましょう。
+target_link_libraries(TSD20C 
+        pico_stdlib
         hardware_i2c
+        pico_cyw43_arch_none
+        TSD20
         )
 
-pico_add_extra_outputs(TSD20-c)
+pico_add_extra_outputs(TSD20C)
 
